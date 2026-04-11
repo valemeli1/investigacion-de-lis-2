@@ -14,64 +14,73 @@
         <div class="date-badge">APR. 10, 2026</div>
     </header>
 
-    <main class="hero-section">
+    <main>
         <h1 class="main-title">Empresa<br><span>SKZ</span></h1>
         <p class="subtitle">Everywhere all around the world</p>
-        
+
+        <!-- CARRUSEL -->
         <div class="carousel-container">
             <div class="carousel-slide" id="carouselSlide">
-                <img src="/img/carusel1.jpg" alt="Slide 1" class="carousel-image">
-                <img src="/img/carusel2.jpg" alt="Slide 2" class="carousel-image">
-                <img src="/img/carusel3.jpg" alt="Slide 3" class="carousel-image">
+                <img src="/img/carusel1.jpg" class="carousel-image">
+                <img src="/img/carusel2.jpg" class="carousel-image">
+                <img src="/img/carusel3.jpg" class="carousel-image">
             </div>
-            <button class="carousel-btn prev" onclick="moveSlide(-1)">&#10094;</button>
-            <button class="carousel-btn next" onclick="moveSlide(1)">&#10095;</button>
         </div>
 
+        <!-- NAV CARDS -->
         <div class="navigation-grid">
+
+            <!-- DASHBOARD -->
             <a href="/dashboard" class="nav-card">
-                <div class="icon">📊</div>
+                <img src="/img/dashboard.png" class="nav-img">
                 <h3>Gestión de Inventario</h3>
                 <p>Manejo de datos en tiempo real.</p>
                 <span class="btn-link">Acceder</span>
             </a>
+
+            <!-- CONTACTO -->
             <a href="/contacto" class="nav-card">
-                <div class="icon">📧</div>
-                <h3>Contacto y Soporte</h3>
+                <img src="/img/contacto.png" class="nav-img">
+                <h3>Contacto</h3>
                 <p>Consultas asíncronas.</p>
-                <span class="btn-link">Contactar</span>
+                <span class="btn-link">Acceder</span>
             </a>
+
+            <!-- STYLES -->
+            <a href="/style.css" class="nav-card">
+                <img src="/img/styles.png" class="nav-img">
+                <h3>Styles</h3>
+                <p>Explorar diseño CSS del sistema.</p>
+                <span class="btn-link">Acceder</span>
+            </a>
+
         </div>
     </main>
 
-    <footer class="home-footer">
-        <p>Powered by <strong>ReactPHP Event-Loop</strong> | Optimizado por Stray Kids</p>
+    <footer style="margin-top:50px; opacity:0.6;">
+        <p>Powered by ReactPHP</p>
     </footer>
 </div>
 
 <script>
-    let currentIndex = 0;
-    const slide = document.getElementById('carouselSlide');
-    
-    // Contamos cuántas imágenes hay realmente
-    const images = document.querySelectorAll('.carousel-image');
-    const totalImages = images.length;
+let currentIndex = 0;
+const slide = document.getElementById('carouselSlide');
+const images = document.querySelectorAll('.carousel-image');
+const totalImages = images.length;
 
-    function showSlide(index) {
-        if (index >= totalImages) currentIndex = 0;
-        else if (index < 0) currentIndex = totalImages - 1;
-        else currentIndex = index;
-        
-        // El movimiento debe ser exacto al 100% del ancho
-        slide.style.transform = `translateX(${-currentIndex * 100}%)`;
-    }
+function showSlide(index) {
+    if (index >= totalImages) currentIndex = 0;
+    else if (index < 0) currentIndex = totalImages - 1;
+    else currentIndex = index;
 
-    function moveSlide(direction) {
-        showSlide(currentIndex + direction);
-    }
+    slide.style.transform = `translateX(${-currentIndex * 100}%)`;
+}
 
-    // Autoplay cada 4 segundos
-    setInterval(() => moveSlide(1), 4000);
+// Carrusel automático
+setInterval(() => showSlide(currentIndex + 1), 4000);
+
+
 </script>
+
 </body>
 </html>
