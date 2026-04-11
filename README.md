@@ -1,4 +1,1 @@
 
-VALIO ÑONGA PORQ JAVI ME CORRIGIO TODO
-
-vean la version 1 y 2 
