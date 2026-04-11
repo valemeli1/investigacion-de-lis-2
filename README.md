@@ -1,3 +1,6 @@
+
+VALIO ÑONGA PORQ JAVI ME CORRIGIO TODO
+
 La version 1 es Linux friendly pero tambien funciona para windows
 1. gitignore es la raiz del proyecto
 2. en gitkeep esta el archivo data.json vacio
