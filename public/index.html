@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CRUD ReactPHP</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<h1>CRUD ReactPHP </h1>
+
+<h2>Crear</h2>
+<input id="nombre" placeholder="Nombre">
+<input id="info" placeholder="Info">
+<button onclick="crear()">Guardar</button>
+
+<hr>
+
+<h2> Lista</h2>
+<button onclick="cargar()">Recargar</button>
+<div id="lista"></div>
+
+<script>
+async function cargar() {
+    try {
+        let res = await fetch('/data');
+        let data = await res.json();
+        let html = "";
+
+        data.forEach(item => {
+            // Pasamos item.id como NÚMERO (sin comillas simples)
+            html += `
+            <div class="card">
+                <p><b>ID:</b> ${item.id}</p>
+                <p><b>Nombre:</b> ${item.nombre}</p>
+                <p><b>Info:</b> ${item.info}</p>
+                <button onclick="eliminar(${item.id})">Eliminar</button>
+                <button onclick="editar(${item.id}, '${item.nombre}', '${item.info}')">Editar</button>
+            </div>
+            `;
+        });
+        document.getElementById('lista').innerHTML = html;
+    } catch (e) {
+        console.error("Error cargando datos:", e);
+    }
+}
+
+async function crear() {
+    let data = {
+        nombre: document.getElementById('nombre').value,
+        info: document.getElementById('info').value
+    };
+
+    let res = await fetch('/data', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    });
+
+    let r = await res.json();
+    alert(r.message || "Dato agregado");
+    cargar();
+}
+
+async function eliminar(id) {
+    if(!confirm("¿Seguro que quieres eliminar este registro?")) return;
+    
+    // Convertimos a número para asegurar compatibilidad
+    const idNum = Number(id);
+
+    try {
+        let res = await fetch('/data', {
+            method: 'DELETE',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ id: idNum }) 
+        });
+
+        let r = await res.json();
+        
+        if (res.ok) {
+            alert(r.message || "Eliminado con éxito");
+            cargar(); // Recargamos la lista
+        } else {
+            alert("Error del servidor: " + r.message);
+        }
+    } catch (error) {
+        console.error("Error en la petición:", error);
+        alert("No se pudo conectar con el servidor.");
+    }
+}
+
+async function editar(id, nombreVal, infoVal) {
+    let nombreNuevo = prompt("Nombre:", nombreVal);
+    let infoNueva = prompt("Info:", infoVal);
+
+    if (nombreNuevo === null || infoNueva === null) return;
+
+    let res = await fetch('/data', {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            id: parseInt(id), // Forzamos que sea número
+            nombre: nombreNuevo.trim(),
+            info: infoNueva.trim()
+        })
+    });
+
+    let r = await res.json();
+    alert(r.message || "Actualizado");
+    cargar();
+}
+
+cargar();
+</script>
+</body>
+</html>
