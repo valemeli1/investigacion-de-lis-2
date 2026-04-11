@@ -1,0 +1,18 @@
+# Dependencias de PHP (Nunca se suben porque son pesadas)
+/vendor/
+
+# Archivos de datos (No los subas para que no choquen con los de tus amigos)
+/data/*.json
+
+# Archivos temporales que creamos con el sistema de seguridad
+/data/*.tmp
+
+# Archivos del sistema y de editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs de errores
+error_log
+php_errors.log
