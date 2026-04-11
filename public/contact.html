@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Contacto</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<h1> Contacto</h1>
+
+<form onsubmit="enviar(event)">
+    <input id="nombre" placeholder="Nombre" required>
+    <input id="correo" type="email" placeholder="Correo" required>
+    <textarea id="mensaje" placeholder="Mensaje"></textarea>
+    <button type="submit">Enviar</button>
+</form>
+
+<a href="/">⬅ Volver</a>
+
+<script>
+function enviar(e) {
+    e.preventDefault();
+
+    let data = {
+        nombre: document.getElementById('nombre').value,
+        correo: document.getElementById('correo').value,
+        mensaje: document.getElementById('mensaje').value
+    };
+
+    alert("Mensaje enviado (simulado)");
+
+    console.log(data);
+}
+</script>
+
+</body>
+</html>
