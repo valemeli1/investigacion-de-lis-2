@@ -45,11 +45,10 @@ document.getElementById('contactForm').onsubmit = async (e) => {
         nombre: document.getElementById('nombre').value,
         correo: document.getElementById('correo').value,
         mensaje: document.getElementById('mensaje').value,
-        tipo: "CONTACTO" // Identificador para el CRUD
+        tipo: "CONTACTO"
     };
 
     try {
-        // MANEJO ASÍNCRONO: Fetch no bloquea el hilo principal
         const response = await fetch('/data', {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},

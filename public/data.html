@@ -1,124 +1,107 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <title>CRUD ReactPHP | DATA</title>
     <link rel="stylesheet" href="/style.css">
 </head>
+
 <body>
 
-<div class="container">
-    <h1>Organizational Inventory</h1>
-    
-    <div class="glass-section">
-        <h2>Crear Registro</h2>
-        <div class="form-inline">
-            <input id="nombre" placeholder="Nombre del equipo/persona">
-            <input id="info" placeholder="Descripción o rol">
-            <button onclick="crear()">Guardar</button>
-        </div>
-    </div>
+    <div class="container">
+        <h1>Organizational Inventory</h1>
 
-    <hr>
-
-    <div class="glass-section">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-            <h2>Estructura Actual</h2>
-            <button class="btn-secondary" onclick="cargar()">Recargar</button>
-        </div>
-        <div id="lista" class="grid-container"></div>
-    </div>
-    
-    <div style="margin-top: 20px; text-align: center;">
-        <a href="/" class="link-button">Ir al inicio</a>
-    </div>
-</div>
-
-<script>
-async function cargar() {
-    try {
-        let res = await fetch('/data');
-        let data = await res.json();
-        let html = "";
-
-        data.forEach(item => {
-            html += `
-            <div class="card">
-                <div class="card-content">
-                    <span class="id-badge">#${item.id}</span>
-                    <p><strong>${item.nombre}</strong></p>
-                    <p class="small-text">${item.info}</p>
-                </div>
-                <div class="card-actions">
-                    <button class="btn-edit" onclick="editar(${item.id}, '${item.nombre}', '${item.info}')">✏️</button>
-                    <button class="btn-delete" onclick="eliminar(${item.id})">🗑️</button>
-                </div>
+        <div class="glass-section">
+            <h2>Crear Registro</h2>
+            <div class="form-inline">
+                <input id="nombre" placeholder="Nombre del equipo/persona">
+                <input id="info" placeholder="Descripción o rol">
+                <button onclick="crear()">Guardar</button>
             </div>
-            `;
-        });
-        document.getElementById('lista').innerHTML = html;
-    } catch (e) {
-        console.error("Error cargando datos:", e);
-    }
-}
+        </div>
 
-async function crear() {
-    const nombreInput = document.getElementById('nombre');
-    const infoInput = document.getElementById('info');
-    
-    let data = {
-        nombre: nombreInput.value,
-        info: infoInput.value
-    };
+        <hr>
 
-    if(!data.nombre) return alert("Pon un nombre");
+        <div class="glass-section">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>Estructura Actual</h2>
+                <button class="btn-secondary" onclick="cargarInicial()">Recargar</button>
+            </div>
+            <div id="lista" class="grid-container"></div>
+        </div>
 
-    let res = await fetch('/data', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(data)
-    });
+        <div style="margin-top: 20px; text-align: center;">
+            <a href="/" class="link-button">Ir al inicio</a>
+        </div>
+    </div>
 
-    let r = await res.json();
-    nombreInput.value = "";
-    infoInput.value = "";
-    cargar();
-}
+    <script>
+        function render(data) {
+            let html = "";
 
-async function eliminar(id) {
-    if(!confirm("¿Borrar este elemento de la estructura?")) return;
-    
-    try {
-        let res = await fetch('/data', {
-            method: 'DELETE',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({ id: Number(id) }) 
-        });
-        cargar();
-    } catch (error) {
-        alert("Error al conectar");
-    }
-}
+            data.forEach(item => {
+                html += `
+        <div class="card">
+            <div class="card-content">
+                <span class="id-badge">#${item.id}</span>
+                <p><strong>${item.nombre}</strong></p>
+                <p class="small-text">${item.info}</p>
+            </div>
+            <div class="card-actions">
+                <button class="btn-edit" onclick="editar(${item.id}, '${item.nombre}', '${item.info}')">✏️</button>
+                <button class="btn-delete" onclick="eliminar(${item.id})">🗑️</button>
+            </div>
+        </div>
+        `;
+            });
 
-async function editar(id, nombreVal, infoVal) {
-    let nombreNuevo = prompt("Editar Nombre:", nombreVal);
-    let infoNueva = prompt("Editar Info:", infoVal);
+            document.getElementById('lista').innerHTML = html;
+        }
 
-    if (nombreNuevo === null || infoNueva === null) return;
+        async function cargarInicial() {
+            const res = await fetch('/data');
+            const data = await res.json();
+            render(data);
+        }
 
-    await fetch('/data', {
-        method: 'PUT',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({
-            id: parseInt(id),
-            nombre: nombreNuevo.trim(),
-            info: infoNueva.trim()
-        })
-    });
-    cargar();
-}
+        const evento = new EventSource('/events');
 
-cargar();
-</script>
+        evento.onmessage = (e) => {
+            const data = JSON.parse(e.data);
+            render(data);
+        };
+
+        async function eliminar(id) {
+            if (!confirm("¿Borrar este elemento?")) return;
+
+            await fetch('/data', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id })
+            });
+        }
+
+        async function editar(id, nombreVal, infoVal) {
+            let nombreNuevo = prompt("Editar Nombre:", nombreVal);
+            let infoNueva = prompt("Editar Info:", infoVal);
+
+            if (nombreNuevo === null || infoNueva === null) return;
+
+            await fetch('/data', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    id,
+                    nombre: nombreNuevo.trim(),
+                    info: infoNueva.trim()
+                })
+            });
+        }
+
+        cargarInicial();
+    </script>
+
 </body>
+
 </html>
