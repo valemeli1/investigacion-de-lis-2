@@ -12,9 +12,11 @@ La version 1 es Linux friendly pero tambien funciona para windows
     servidor.php (Tu código de ReactPHP)
 
     composer.json (La lista de dependencias)
+
+    
 ![imagen](https://github.com/user-attachments/assets/db64cb76-7c95-4fc0-9eb9-032db7e45606)
 
-4. instalar compose para que todo les funcione, ya que este creara la carpeta vendor
-5. ejecutar el servidor con php server.php
-6. si usan linux darle permisos a la carpeta con chmod -R 777 data/
-7. no tengan abierto el data.json y si les tira error delen al archivo no guardar, confien en lo q sale en la pagina web 
+5. instalar compose para que todo les funcione, ya que este creara la carpeta vendor
+6. ejecutar el servidor con php server.php
+7. si usan linux darle permisos a la carpeta con chmod -R 777 data/
+8. no tengan abierto el data.json y si les tira error delen al archivo no guardar, confien en lo q sale en la pagina web 
