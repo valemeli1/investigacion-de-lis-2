@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistemas X | Contacto Asíncrono</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="container small-container">
+    <header style="text-align: center; margin-bottom: 30px;">
+        <div class="badge">SOPORTE NO BLOQUEANTE</div>
+        <h1>Contact Us</h1>
+    </header>
+
+    <form id="contactForm" class="glass-section" style="padding: 30px;">
+        <div style="margin-bottom: 15px;">
+            <input id="nombre" type="text" placeholder="Nombre" required style="width: 100%;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <input id="correo" type="email" placeholder="Email" required style="width: 100%;">
+        </div>
+        <div style="margin-bottom: 20px;">
+            <textarea id="mensaje" placeholder="Tu mensaje..." rows="5" required style="width: 100%;"></textarea>
+        </div>
+
+        <button type="submit" id="btnEnviar" style="width: 100%; padding: 15px; background: #ff4d6d; color: white; border-radius: 50px; font-weight: bold; cursor: pointer; border: none;">
+            Enviar
+        </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="/" style="text-decoration: none; opacity: 0.7;">← Regresar</a>
+    </div>
+</div>
+
+<script>
+document.getElementById('contactForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('btnEnviar');
+    btn.innerText = "Procesando en Segundo Plano...";
+    btn.disabled = true;
+
+    const datos = {
+        nombre: document.getElementById('nombre').value,
+        correo: document.getElementById('correo').value,
+        mensaje: document.getElementById('mensaje').value,
+        tipo: "CONTACTO" // Identificador para el CRUD
+    };
+
+    try {
+        // MANEJO ASÍNCRONO: Fetch no bloquea el hilo principal
+        const response = await fetch('/data', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(datos)
+        });
+
+        if (response.ok) {
+            alert("¡Mensaje guardado en el servidor asíncrono!");
+            window.location.href = "/";
+        }
+    } catch (error) {
+        alert("Error de conexión con el servidor");
+        btn.disabled = false;
+        btn.innerText = "Enviar Solicitud ";
+    }
+};
+</script>
+</body>
+</html>
