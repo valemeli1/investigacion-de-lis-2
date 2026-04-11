@@ -1,0 +1,25 @@
+{
+    "name": "valemeli/reactphp-server",
+    "autoload": {
+        "psr-4": {
+            "Valemeli\\ReactphpServer\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Valeria Duarte",
+            "email": "valemeli.h@gmail.com"
+        }
+    ],
+    "require": {
+        "react/http": "^1.11",
+        "react/socket": "^1.17",
+        "react/filesystem": "^0.1.2",
+        "react/promise": "^2.11"
+    },
+    "config": {
+        "allow-plugins": {
+            "wyrihaximus/composer-update-bin-autoload-path": true
+        }
+    }
+}
