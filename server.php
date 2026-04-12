@@ -20,7 +20,11 @@ $store = new DataStore($dataFile, $emitter);
 
 function jsonResponse($data, $status = 200)
 {
-    return new Response($status, ['Content-Type' => 'application/json'], json_encode($data));
+    return new Response(
+        $status,
+        ['Content-Type' => 'application/json'],
+        json_encode($data)
+    );
 }
 
 $server = new HttpServer(function (ServerRequestInterface $request) use ($store, $emitter) {
@@ -28,7 +32,18 @@ $server = new HttpServer(function (ServerRequestInterface $request) use ($store,
     $path = $request->getUri()->getPath();
     $method = $request->getMethod();
 
-    //Rutas
+    if ($method === 'GET' && $path === '/styles') {
+        ob_start();
+        require __DIR__ . '/public/styles.php';
+        return new Response(200, ['Content-Type' => 'text/html'], ob_get_clean());
+    }
+
+    if ($method === 'GET' && $path === '/galeria') {
+        ob_start();
+        require __DIR__ . '/public/galeria.php';
+        return new Response(200, ['Content-Type' => 'text/html'], ob_get_clean());
+    }
+
     if ($method === 'GET' && $path === '/') {
         return new Response(200, ['Content-Type' => 'text/html'], file_get_contents(__DIR__ . '/public/index.html'));
     }
@@ -59,32 +74,6 @@ $server = new HttpServer(function (ServerRequestInterface $request) use ($store,
         );
     }
 
-
-    $publicPath = __DIR__ . '/public';
-    $requested = realpath($publicPath . $path);
-
-    if ($requested && str_starts_with($requested, realpath($publicPath)) && is_file($requested)) {
-        $ext = strtolower(pathinfo($requested, PATHINFO_EXTENSION));
-
-        $mime = [
-            'css' => 'text/css',
-            'js' => 'application/javascript',
-            'png' => 'image/png',
-            'jpg' => 'image/jpeg',
-            'jpeg' => 'image/jpeg',
-            'gif' => 'image/gif',
-            'svg' => 'image/svg+xml',
-            'ico' => 'image/x-icon',
-            'html' => 'text/html'
-        ];
-
-        return new Response(
-            200,
-            ['Content-Type' => $mime[$ext] ?? 'text/plain'],
-            file_get_contents($requested)
-        );
-    }
-    //CRUD
     if (str_starts_with($path, '/data')) {
 
         if ($method === 'GET') {
@@ -104,6 +93,32 @@ $server = new HttpServer(function (ServerRequestInterface $request) use ($store,
         if ($method === 'DELETE') {
             return $store->Borrar($body['id'])->then(fn() => jsonResponse(['ok' => true]));
         }
+    }
+
+    $publicPath = realpath(__DIR__ . '/public');
+    $filePath = realpath($publicPath . $path);
+
+    if ($filePath && str_starts_with($filePath, $publicPath) && is_file($filePath)) {
+
+        $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+
+        $mime = [
+            'css' => 'text/css',
+            'js' => 'application/javascript',
+            'png' => 'image/png',
+            'jpg' => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'gif' => 'image/gif',
+            'svg' => 'image/svg+xml',
+            'ico' => 'image/x-icon',
+            'html' => 'text/html'
+        ];
+
+        return new Response(
+            200,
+            ['Content-Type' => $mime[$ext] ?? 'application/octet-stream'],
+            file_get_contents($filePath)
+        );
     }
 
     return jsonResponse(['error' => 'Not found'], 404);
