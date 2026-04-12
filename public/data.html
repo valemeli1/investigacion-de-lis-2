@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard | Registros</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+    <div class="container home-container">
+
+        <header class="home-header">
+            <div class="badge">STRAY KIDS & CO.</div>
+        </header>
+
+        <main>
+
+            <h1 class="main-title">Gestión <span>en Vivo</span></h1>
+            <p class="subtitle">Mensajes recibidos en tiempo real</p>
+
+            <div class="glass-section" style="margin-top:50px;">
+                <h2>Registros actuales</h2>
+
+                <table id="tabla" class="tabla-registros">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th>Mensaje</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <a href="index.html" class="btn-link btn-back">
+                Volver
+            </a>
+        </main>
+    </div>
+
+    <script>
+        const evento = new EventSource('/events');
+
+        evento.onmessage = (e) => {
+            const data = JSON.parse(e.data);
+            render(data);
+        };
+
+        function render(data) {
+            let filas = "";
+
+            data.forEach(item => {
+                filas += `
+        <tr>
+            <td>${item.id}</td>
+            <td>${item.nombre}</td>
+            <td>${item.correo}</td>
+            <td>${item.mensaje}</td>
+            <td>
+            <div class="table-actions">
+                <span class="btn-link" onclick="editar(${item.id}, '${item.nombre}', '${item.correo}', '${item.mensaje}')">Editar</span>
+                <span class="btn-link" onclick="eliminar(${item.id})">Eliminar</span>
+            </div>
+</td>
+        </tr>`;
+            });
+
+            document.querySelector("#tabla tbody").innerHTML = filas;
+        }
+
+        async function cargarInicial() {
+            const res = await fetch('/data');
+            const data = await res.json();
+            render(data);
+        }
+
+        async function editar(id, nombreActual, correoActual, mensajeActual) {
+            let nuevoNombre = prompt("Nuevo nombre:", nombreActual);
+            let nuevoCorreo = prompt("Nuevo correo:", correoActual);
+            let nuevoMensaje = prompt("Nuevo mensaje:", mensajeActual);
+
+            if (!nuevoNombre || !nuevoCorreo || !nuevoMensaje) return;
+
+            await fetch('/data', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    id,
+                    nombre: nuevoNombre.trim(),
+                    correo: nuevoCorreo.trim(),
+                    mensaje: nuevoMensaje.trim()
+                })
+            });
+        }
+
+        async function eliminar(id) {
+            if (!confirm("¿Eliminar registro?")) return;
+
+            await fetch('/data', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id })
+            });
+        }
+
+        cargarInicial();
+    </script>
+
+</body>
+
+</html>

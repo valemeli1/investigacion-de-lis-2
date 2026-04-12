@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stray Kids & Co. | Home</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+    <div class="container home-container">
+        <header class="home-header">
+            <div class="badge">STRAY KIDS & CO.</div>
+            <div class="date-badge">APR. 10, 2026</div>
+        </header>
+
+        <main>
+            <h1 class="main-title">Empresa<br><span>SKZ</span></h1>
+            <p class="subtitle">Everywhere all around the world</p>
+            <div class="carousel-container">
+                <div class="carousel-slide" id="carouselSlide">
+                    <img src="/img/carusel1.jpg" class="carousel-image">
+                    <img src="/img/carusel2.jpg" class="carousel-image">
+                    <img src="/img/carusel3.jpg" class="carousel-image">
+                </div>
+            </div>
+
+            <div class="navigation-grid">
+
+                <a href="/dashboard" class="nav-card">
+                    <img src="/img/dashboard.png" class="nav-img">
+                    <h3>Gestión de Inventario</h3>
+                    <p>Manejo de datos en tiempo real.</p>
+                    <span class="btn-link">Acceder</span>
+                </a>
+
+                <a href="/contacto" class="nav-card">
+                    <img src="/img/contacto.png" class="nav-img">
+                    <h3>Contacto</h3>
+                    <p>Consultas asíncronas.</p>
+                    <span class="btn-link">Acceder</span>
+                </a>
+                <a href="/styles" class="nav-card">
+                    <img src="/img/styles.png" class="nav-img">
+                    <h3>Styles</h3>
+                    <p>Explorar diseño CSS del sistema.</p>
+                    <span class="btn-link">Acceder</span>
+                </a>
+
+            </div>
+        </main>
+
+        <footer style="margin-top:50px; opacity:0.6;">
+            <p>Powered by ReactPHP</p>
+        </footer>
+    </div>
+
+    <script>
+        let currentIndex = 0;
+        const slide = document.getElementById('carouselSlide');
+        const images = document.querySelectorAll('.carousel-image');
+        const totalImages = images.length;
+
+        function showSlide(index) {
+            if (index >= totalImages) currentIndex = 0;
+            else if (index < 0) currentIndex = totalImages - 1;
+            else currentIndex = index;
+
+            slide.style.transform = `translateX(${-currentIndex * 100}%)`;
+        }
+
+        setInterval(() => showSlide(currentIndex + 1), 4000);
+
+
+    </script>
+
+</body>
+
+</html>
