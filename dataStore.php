@@ -3,7 +3,9 @@
 use Evenement\EventEmitter;
 use React\Promise\Promise;
 
+
 class DataStore
+
 {
     private $file;
     private $data = [];
@@ -40,7 +42,7 @@ class DataStore
             $item = [
                 'id' => $id,
                 'nombre' => $body['nombre'],
-                'mensaje' => $body['mensaje']
+                'info' => $body['info']
             ];
 
             $this->data[] = $item;

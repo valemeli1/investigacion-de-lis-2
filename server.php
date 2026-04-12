@@ -1,116 +1,81 @@
 <?php
-require 'vendor/autoload.php';
-require 'dataStore.php';
 
-use React\Http\HttpServer;
-use React\Http\Message\Response;
-use React\Socket\SocketServer;
-use React\EventLoop\Loop;
-use React\Stream\ThroughStream;
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
+
+
+echo "INICIANDO...\n";
+
 use Evenement\EventEmitter;
-use Psr\Http\Message\ServerRequestInterface;
+use React\Promise\Promise;
 
-$loop = Loop::get();
-
-$dataFile = __DIR__ . '/data/data.json';
-@mkdir(__DIR__ . '/data', 0777, true);
-
-$emitter = new EventEmitter();
-$store = new DataStore($dataFile, $emitter);
-
-function jsonResponse($data, $status = 200)
+class DataStore
 {
-    return new Response($status, ['Content-Type' => 'application/json'], json_encode($data));
-}
 
-$server = new HttpServer(function (ServerRequestInterface $request) use ($store, $emitter) {
+    private $file;
+    private $data = [];
+    private $emitter;
 
-    $path = $request->getUri()->getPath();
-    $method = $request->getMethod();
+    public function __construct($file, EventEmitter $emitter)
+    {
+        $this->file = $file;
+        $this->emitter = $emitter;
 
-    //Rutas
-    if ($method === 'GET' && $path === '/') {
-        return new Response(200, ['Content-Type' => 'text/html'], file_get_contents(__DIR__ . '/public/index.html'));
+        if (!file_exists($file)) {
+            file_put_contents($file, "[]");
+        }
+
+        $this->data = json_decode(file_get_contents($file), true) ?? [];
     }
 
-    if ($method === 'GET' && $path === '/dashboard') {
-        return new Response(200, ['Content-Type' => 'text/html'], file_get_contents(__DIR__ . '/public/data.html'));
+    private function persist()
+    {
+        file_put_contents($this->file, json_encode($this->data, JSON_PRETTY_PRINT));
+        $this->emitter->emit('data.changed', [$this->data]);
     }
 
-    if ($method === 'GET' && $path === '/contacto') {
-        return new Response(200, ['Content-Type' => 'text/html'], file_get_contents(__DIR__ . '/public/contact.html'));
+    public function Leer()
+    {
+        return new Promise(fn($resolve) => $resolve($this->data));
     }
 
-    if ($path === '/events') {
-        $stream = new ThroughStream();
+    public function Crear($body)
+    {
+        return new Promise(function ($resolve) use ($body) {
+            $id = empty($this->data) ? 1 : max(array_column($this->data, 'id')) + 1;
 
-        $emitter->on('data.changed', function ($data) use ($stream) {
-            $stream->write("data: " . json_encode($data) . "\n\n");
+            $item = [
+                'id' => $id,
+                'nombre' => $body['nombre'],
+                'info' => $body['info']
+            ];
+
+            $this->data[] = $item;
+            $this->persist();
+            $resolve($item);
         });
-
-        return new Response(
-            200,
-            [
-                'Content-Type' => 'text/event-stream',
-                'Cache-Control' => 'no-cache',
-                'Connection' => 'keep-alive'
-            ],
-            $stream
-        );
     }
 
-
-    $publicPath = __DIR__ . '/public';
-    $requested = realpath($publicPath . $path);
-
-    if ($requested && str_starts_with($requested, realpath($publicPath)) && is_file($requested)) {
-        $ext = strtolower(pathinfo($requested, PATHINFO_EXTENSION));
-
-        $mime = [
-            'css' => 'text/css',
-            'js' => 'application/javascript',
-            'png' => 'image/png',
-            'jpg' => 'image/jpeg',
-            'jpeg' => 'image/jpeg',
-            'gif' => 'image/gif',
-            'svg' => 'image/svg+xml',
-            'ico' => 'image/x-icon',
-            'html' => 'text/html'
-        ];
-
-        return new Response(
-            200,
-            ['Content-Type' => $mime[$ext] ?? 'text/plain'],
-            file_get_contents($requested)
-        );
-    }
-    //CRUD
-    if (str_starts_with($path, '/data')) {
-
-        if ($method === 'GET') {
-            return $store->Leer()->then(fn($data) => jsonResponse($data));
-        }
-
-        $body = json_decode($request->getBody()->getContents(), true);
-
-        if ($method === 'POST') {
-            return $store->Crear($body)->then(fn() => jsonResponse(['ok' => true]));
-        }
-
-        if ($method === 'PUT') {
-            return $store->Actualizar($body)->then(fn() => jsonResponse(['ok' => true]));
-        }
-
-        if ($method === 'DELETE') {
-            return $store->Borrar($body['id'])->then(fn() => jsonResponse(['ok' => true]));
-        }
+    public function Actualizar($body)
+    {
+        return new Promise(function ($resolve) use ($body) {
+            foreach ($this->data as &$item) {
+                if ($item['id'] == $body['id']) {
+                    $item['nombre'] = $body['nombre'];
+                    $item['info'] = $body['info'];
+                }
+            }
+            $this->persist();
+            $resolve(true);
+        });
     }
 
-    return jsonResponse(['error' => 'Not found'], 404);
-});
-
-$socket = new SocketServer('127.0.0.1:8000');
-$server->listen($socket);
-
-echo "Servidor en http://127.0.0.1:8000\n";
-$loop->run();
+    public function Borrar($id)
+    {
+        return new Promise(function ($resolve) use ($id) {
+            $this->data = array_values(array_filter($this->data, fn($i) => $i['id'] != $id));
+            $this->persist();
+            $resolve(true);
+        });
+    }
+}

@@ -9,98 +9,112 @@
 
 <body>
 
-    <div class="container">
-        <h1>Organizational Inventory</h1>
+    <input id="info" placeholder="Info">
+    <button onclick="crear()">Guardar</button>
+</div>
 
-        <div class="glass-section">
-            <h2>Crear Registro</h2>
-            <div class="form-inline">
-                <input id="nombre" placeholder="Nombre del equipo/persona">
-                <input id="info" placeholder="Descripción o rol">
-                <button onclick="crear()">Guardar</button>
-            </div>
-        </div>
+<hr>
 
-        <hr>
+<div class="glass-section">
+    <h2>Registros</h2>
 
-        <div class="glass-section">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-                <h2>Estructura Actual</h2>
-                <button class="btn-secondary" onclick="cargarInicial()">Recargar</button>
-            </div>
-            <div id="lista" class="grid-container"></div>
-        </div>
-
-        <div style="margin-top: 20px; text-align: center;">
-            <a href="/" class="link-button">Ir al inicio</a>
-        </div>
-    </div>
-
+    <table id="tabla">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Info</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
     <script>
-        function render(data) {
-            let html = "";
+// 🔄 Renderizar tabla
+function render(data) {
+    let filas = "";
 
-            data.forEach(item => {
-                html += `
-        <div class="card">
-            <div class="card-content">
-                <span class="id-badge">#${item.id}</span>
-                <p><strong>${item.nombre}</strong></p>
-                <p class="small-text">${item.info}</p>
-            </div>
-            <div class="card-actions">
-                <button class="btn-edit" onclick="editar(${item.id}, '${item.nombre}', '${item.info}')">✏️</button>
-                <button class="btn-delete" onclick="eliminar(${item.id})">🗑️</button>
-            </div>
-        </div>
+    data.forEach(item => {
+        filas += `
+        <tr>
+            <td>${item.id}</td>
+            <td>${item.nombre}</td>
+            <td>${item.info}</td>
+            <td>
+                <button onclick="editar(${item.id}, '${item.nombre}', '${item.info}')">Editar</button>
+                <button onclick="eliminar(${item.id})">Eliminar</button>
+            </td>
+        </tr>
         `;
-            });
+    });
 
-            document.getElementById('lista').innerHTML = html;
-        }
+    document.querySelector("#tabla tbody").innerHTML = filas;
+}
 
-        async function cargarInicial() {
-            const res = await fetch('/data');
-            const data = await res.json();
-            render(data);
-        }
 
-        const evento = new EventSource('/events');
+async function cargar() {
+    const res = await fetch('/data');
+    const data = await res.json();
+    render(data);
+}
 
-        evento.onmessage = (e) => {
-            const data = JSON.parse(e.data);
-            render(data);
-        };
 
-        async function eliminar(id) {
-            if (!confirm("¿Borrar este elemento?")) return;
+async function crear() {
+    const nombre = document.getElementById('nombre').value;
+    const info = document.getElementById('info').value;
 
-            await fetch('/data', {
-                method: 'DELETE',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id })
-            });
-        }
+    if (!nombre || !info) {
+        alert("Completa los campos");
+        return;
+    }
 
-        async function editar(id, nombreVal, infoVal) {
-            let nombreNuevo = prompt("Editar Nombre:", nombreVal);
-            let infoNueva = prompt("Editar Info:", infoVal);
+    await fetch('/data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre, info })
+    });
 
-            if (nombreNuevo === null || infoNueva === null) return;
+    cargar();
+}
 
-            await fetch('/data', {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    id,
-                    nombre: nombreNuevo.trim(),
-                    info: infoNueva.trim()
-                })
-            });
-        }
 
-        cargarInicial();
-    </script>
+async function editar(id, nombreActual, infoActual) {
+    let nuevoNombre = prompt("Nuevo nombre:", nombreActual);
+    let nuevaInfo = prompt("Nueva info:", infoActual);
+
+    if (!nuevoNombre || !nuevaInfo) return;
+
+    await fetch('/data', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            id,
+            nombre: nuevoNombre,
+            info: nuevaInfo
+        })
+    });
+
+    cargar();
+}
+
+
+async function eliminar(id) {
+    if (!confirm("¿Eliminar registro?")) return;
+
+    await fetch('/data', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+    });
+
+    cargar();
+}
+
+
+cargar();
+</script>
+
 
 </body>
 

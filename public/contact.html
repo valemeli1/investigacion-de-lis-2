@@ -45,9 +45,10 @@ document.getElementById('contactForm').onsubmit = async (e) => {
         nombre: document.getElementById('nombre').value,
         correo: document.getElementById('correo').value,
         mensaje: document.getElementById('mensaje').value,
-        tipo: "CONTACTO"
+        
     };
 
+    
     try {
         const response = await fetch('/data', {
             method: 'POST',
