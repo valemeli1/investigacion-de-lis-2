@@ -3,46 +3,73 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>CRUD ReactPHP | DATA</title>
+    <title>Dashboard | Registros</title>
     <link rel="stylesheet" href="/style.css">
 </head>
 
 <body>
 
-    <div class="container">
-        <h1>Organizational Inventory</h1>
-        <div class="glass-section">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-            </div>
-            <div id="lista" class="grid-container"></div>
-        </div>
+    <div class="container home-container">
 
-        <div style="margin-top: 20px; text-align: center;">
-            <a href="/" class="link-button">Ir al inicio</a>
-        </div>
+        <header class="home-header">
+            <div class="badge">STRAY KIDS & CO.</div>
+        </header>
+
+        <main>
+
+            <h1 class="main-title">Gestión <span>en Vivo</span></h1>
+            <p class="subtitle">Mensajes recibidos en tiempo real</p>
+
+            <div class="glass-section" style="margin-top:50px;">
+                <h2>Registros actuales</h2>
+
+                <table id="tabla" class="tabla-registros">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th>Mensaje</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <a href="index.html" class="btn-link btn-back">
+                Volver
+            </a>
+        </main>
     </div>
 
     <script>
+        const evento = new EventSource('/events');
+
+        evento.onmessage = (e) => {
+            const data = JSON.parse(e.data);
+            render(data);
+        };
+
         function render(data) {
-            let html = "";
+            let filas = "";
 
             data.forEach(item => {
-                html += `
-        <div class="card">
-            <div class="card-content">
-                <span class="id-badge">#${item.id}</span>
-                <p><strong>${item.nombre}</strong></p>
-                <p class="small-text">${item.info}</p>
+                filas += `
+        <tr>
+            <td>${item.id}</td>
+            <td>${item.nombre}</td>
+            <td>${item.correo}</td>
+            <td>${item.mensaje}</td>
+            <td>
+            <div class="table-actions">
+                <span class="btn-link" onclick="editar(${item.id}, '${item.nombre}', '${item.correo}', '${item.mensaje}')">Editar</span>
+                <span class="btn-link" onclick="eliminar(${item.id})">Eliminar</span>
             </div>
-            <div class="card-actions">
-                <button class="btn-edit" onclick="editar(${item.id}, '${item.nombre}', '${item.info}')">✏️</button>
-                <button class="btn-delete" onclick="eliminar(${item.id})">🗑️</button>
-            </div>
-        </div>
-        `;
+</td>
+        </tr>`;
             });
 
-            document.getElementById('lista').innerHTML = html;
+            document.querySelector("#tabla tbody").innerHTML = filas;
         }
 
         async function cargarInicial() {
@@ -51,37 +78,32 @@
             render(data);
         }
 
-        const evento = new EventSource('/events');
+        async function editar(id, nombreActual, correoActual, mensajeActual) {
+            let nuevoNombre = prompt("Nuevo nombre:", nombreActual);
+            let nuevoCorreo = prompt("Nuevo correo:", correoActual);
+            let nuevoMensaje = prompt("Nuevo mensaje:", mensajeActual);
 
-        evento.onmessage = (e) => {
-            const data = JSON.parse(e.data);
-            render(data);
-        };
-
-        async function eliminar(id) {
-            if (!confirm("¿Borrar este elemento?")) return;
-
-            await fetch('/data', {
-                method: 'DELETE',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id })
-            });
-        }
-
-        async function editar(id, nombreVal, infoVal) {
-            let nombreNuevo = prompt("Editar Nombre:", nombreVal);
-            let infoNueva = prompt("Editar Info:", infoVal);
-
-            if (nombreNuevo === null || infoNueva === null) return;
+            if (!nuevoNombre || !nuevoCorreo || !nuevoMensaje) return;
 
             await fetch('/data', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     id,
-                    nombre: nombreNuevo.trim(),
-                    info: infoNueva.trim()
+                    nombre: nuevoNombre.trim(),
+                    correo: nuevoCorreo.trim(),
+                    mensaje: nuevoMensaje.trim()
                 })
+            });
+        }
+
+        async function eliminar(id) {
+            if (!confirm("¿Eliminar registro?")) return;
+
+            await fetch('/data', {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id })
             });
         }
 

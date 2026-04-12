@@ -40,6 +40,7 @@ class DataStore
             $item = [
                 'id' => $id,
                 'nombre' => $body['nombre'],
+                'correo' => $body['correo'],
                 'mensaje' => $body['mensaje']
             ];
 
@@ -55,7 +56,8 @@ class DataStore
             foreach ($this->data as &$item) {
                 if ($item['id'] == $body['id']) {
                     $item['nombre'] = $body['nombre'];
-                    $item['info'] = $body['info'];
+                    $item['correo'] = $body['correo'];
+                    $item['mensaje'] = $body['mensaje'];
                 }
             }
             $this->persist();

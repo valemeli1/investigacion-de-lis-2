@@ -150,7 +150,7 @@ body {
 
 .gallery-card:hover {
     transform: translateY(-10px);
-    box-shadow: 0 10px 25px rgba(255,77,109,0.6);
+    box-shadow: 0 10px 25px rgba(255, 77, 109, 0.6);
 }
 
 .gallery-card:hover .card-img {
@@ -167,9 +167,9 @@ body {
     margin: 0 auto;
     padding: 30px;
     border-radius: 25px;
-    background: rgba(255,255,255,0.1);
+    background: rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(10px);
-    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
 }
 
 .input-group {
@@ -182,15 +182,15 @@ body {
     width: 100%;
     padding: 14px 45px 14px 15px;
     border-radius: 10px;
-    border: 1px solid rgba(255,255,255,0.3);
-    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(0, 0, 0, 0.3);
     color: white;
     font-size: 0.95rem;
 }
 
 .input-group input::placeholder,
 .input-group textarea::placeholder {
-    color: rgba(255,255,255,0.6);
+    color: rgba(255, 255, 255, 0.6);
 }
 
 .input-group .icon {
@@ -215,6 +215,57 @@ body {
 
 #btnEnviar:hover {
     transform: translateY(-2px);
+}
+
+.glass-section {
+    max-width: 1000px;
+}
+
+.tabla-registros {
+    width: 100%;
+    margin-top: 25px;
+    border-collapse: collapse;
+    font-size: 14px;
+    backdrop-filter: blur(10px);
+    table-layout: auto;
+}
+
+.tabla-registros thead {
+    background: rgba(255,255,255,0.08);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.tabla-registros th,
+.tabla-registros td {
+    padding: 12px 14px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.tabla-registros tbody tr:hover {
+    background: rgba(255,255,255,0.05);
+}
+
+.tabla-registros td:nth-child(4) {
+    min-width: 320px;
+    max-width: 500px;
+    white-space: normal;
+    word-break: break-word;
+}
+
+.table-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.table-actions .btn-link {
+    padding: 6px 14px;
+    font-size: 0.8rem;
+    border-radius: 20px;
+    box-shadow: none;
+    margin: 0;
 }
 
 @media (max-width: 768px) {

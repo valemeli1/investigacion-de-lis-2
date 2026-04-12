@@ -7,14 +7,24 @@
     },
     "authors": [
         {
-            "name": "Valeria Duarte",
-            "email": "valemeli.h@gmail.com"
+            "name": "Valeria Duarte"
+        },
+        {
+            "name": "Javier Castillo"
+        },
+        {
+            "name": "Walter Chilin"
+        },
+        {
+            "name": "Alejandra Álvarez"
+        },
+        {
+            "name": "José Vega"
         }
     ],
     "require": {
         "react/http": "^1.11",
         "react/socket": "^1.17",
-        "react/filesystem": "^0.1.2",
         "react/promise": "^2.11"
     },
     "config": {
